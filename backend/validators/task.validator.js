@@ -56,7 +56,10 @@ const taskQuerySchema = z.object({
     .enum(['low', 'medium', 'high'], 'Priority must be low, medium or high')
     .optional(),
   sortBy: z
-    .enum(['createdAt', 'dueDate'], 'sortBy must be createdAt or dueDate')
+    .enum(
+      ['createdAt', 'dueDate', 'urgency'],
+      'sortBy must be createdAt, dueDate or urgency'
+    )
     .default('createdAt'),
   order: z.enum(['asc', 'desc'], 'Order must be asc or desc').default('desc'),
   page: z.coerce

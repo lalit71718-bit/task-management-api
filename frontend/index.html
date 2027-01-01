@@ -39,8 +39,8 @@
               <p class="field-error" data-error-for="priority"></p>
             </div>
             <div class="field">
-              <label for="create-due">Due date (optional)</label>
-              <input id="create-due" name="dueDate" type="date">
+              <label for="create-due">Due date and time (optional)</label>
+              <input id="create-due" name="dueDate" type="datetime-local">
               <p class="field-error" data-error-for="dueDate"></p>
             </div>
           </div>
@@ -77,6 +77,7 @@
           <div class="field">
             <label for="sort">Sort by</label>
             <select id="sort">
+              <option value="urgency:asc">Nearest due first</option>
               <option value="createdAt:desc">Newest first</option>
               <option value="createdAt:asc">Oldest first</option>
               <option value="dueDate:asc">Due date, earliest first</option>
@@ -112,6 +113,7 @@
       <li class="task">
         <input class="task-toggle" type="checkbox">
         <div class="task-body">
+          <p class="task-countdown" hidden></p>
           <h3 class="task-title"></h3>
           <p class="task-description"></p>
           <p class="task-meta">
@@ -150,8 +152,8 @@
             <p class="field-error" data-error-for="priority"></p>
           </div>
           <div class="field">
-            <label for="edit-due">Due date (optional)</label>
-            <input id="edit-due" name="dueDate" type="date">
+            <label for="edit-due">Due date and time (optional)</label>
+            <input id="edit-due" name="dueDate" type="datetime-local">
             <p class="field-error" data-error-for="dueDate"></p>
           </div>
         </div>

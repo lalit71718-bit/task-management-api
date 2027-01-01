@@ -85,7 +85,7 @@ h2 {
 
 .field-row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
   gap: 12px;
 }
 
@@ -256,6 +256,22 @@ textarea {
   cursor: pointer;
 }
 
+/* Equal-width digits stop the countdown from shifting every second */
+.task-countdown {
+  color: var(--accent);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.task-countdown.soon {
+  color: var(--warning);
+}
+
+.task-countdown.overdue {
+  color: var(--danger);
+}
+
 .task-title {
   font-size: 1.05rem;
   line-height: 1.4;
@@ -286,17 +302,12 @@ textarea {
   font-weight: 600;
 }
 
-.task-priority.high,
-.task-due.overdue {
+.task-priority.high {
   color: var(--danger);
 }
 
 .task-priority.medium {
   color: var(--warning);
-}
-
-.task-due.overdue {
-  font-weight: 600;
 }
 
 .task-actions {

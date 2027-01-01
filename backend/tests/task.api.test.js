@@ -103,6 +103,19 @@ describe('GET /api/tasks', () => {
     expect(await titles('sortBy=dueDate&order=desc')).toEqual([...ascending].reverse());
   });
 
+  test('sorts by urgency: nearest due first, then undated, then completed', async () => {
+    await Task.create({ title: 'No date' });
+
+    const expected = ['Report two', 'Buy milk (2L)', 'No date', 'Report one'];
+
+    expect(await titles('sortBy=urgency')).toEqual(expected);
+    expect(await titles('sortBy=urgency&limit=2&page=2')).toEqual(expected.slice(2));
+    expect(await titles('sortBy=urgency&priority=high')).toEqual([
+      'Buy milk (2L)',
+      'Report one',
+    ]);
+  });
+
   test('returns one page at a time without repeating tasks', async () => {
     const first = await request(app).get('/api/tasks?limit=2&page=1');
     const second = await request(app).get('/api/tasks?limit=2&page=2');

@@ -3,6 +3,8 @@ import * as api from './api.js';
 const PAGE_SIZE = 10;
 const SEARCH_DELAY_MS = 300;
 const NOTIFICATION_MS = 4000;
+const SECOND_MS = 1000;
+const DAY_MS = 24 * 60 * 60 * SECOND_MS;
 
 const byId = (id) => document.getElementById(id);
 
@@ -34,25 +36,55 @@ const notify = (message, type = 'success') => {
   setTimeout(() => element.remove(), NOTIFICATION_MS);
 };
 
-// Due dates are stored as midnight UTC, so format them in UTC
-// to stop the day from shifting in other time zones
+// The database stores UTC. The page shows the viewer's local time.
 const formatDate = (isoDate) =>
-  new Date(isoDate).toLocaleDateString(undefined, {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'UTC',
+  new Date(isoDate).toLocaleString(undefined, {
+    dateStyle: 'medium',
+    timeStyle: 'short',
   });
 
-const isOverdue = (task) => {
-  const now = new Date();
-  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-  return !task.completed && new Date(task.dueDate).getTime() < today;
+// A datetime-local input needs local time written as 2027-02-01T18:30
+const toInputValue = (isoDate) => {
+  const date = new Date(isoDate);
+  const offsetMs = date.getTimezoneOffset() * 60 * SECOND_MS;
+  return new Date(date.getTime() - offsetMs).toISOString().slice(0, 16);
+};
+
+// Example: 93784000 becomes "1d 2h 3m 4s"
+const formatDuration = (milliseconds) => {
+  const seconds = Math.floor(milliseconds / SECOND_MS);
+  const parts = [
+    [Math.floor(seconds / 86400), 'd'],
+    [Math.floor(seconds / 3600) % 24, 'h'],
+    [Math.floor(seconds / 60) % 60, 'm'],
+    [seconds % 60, 's'],
+  ];
+
+  // Skip leading zeros, so 5 minutes is "5m 0s" and not "0d 0h 5m 0s"
+  const first = parts.findIndex(([value]) => value > 0);
+  return parts
+    .slice(first === -1 ? 3 : first)
+    .map(([value, unit]) => `${value}${unit}`)
+    .join(' ');
 };
 
 const capitalize = (text) => text[0].toUpperCase() + text.slice(1);
 
 /* ---------- Task list ---------- */
+
+const updateCountdown = (element, task) => {
+  const countdown = element.querySelector('.task-countdown');
+  countdown.hidden = task.completed || !task.dueDate;
+  if (countdown.hidden) return;
+
+  const remaining = new Date(task.dueDate).getTime() - Date.now();
+  const overdue = remaining < 0;
+  const duration = formatDuration(Math.abs(remaining));
+
+  countdown.textContent = overdue ? `Overdue by ${duration}` : `${duration} left`;
+  countdown.classList.toggle('overdue', overdue);
+  countdown.classList.toggle('soon', !overdue && remaining < DAY_MS);
+};
 
 const createTaskElement = (task) => {
   const element = byId('task-template').content.firstElementChild.cloneNode(true);
@@ -72,11 +104,10 @@ const createTaskElement = (task) => {
   find('.task-priority').classList.add(task.priority);
 
   if (task.dueDate) {
-    const overdue = isOverdue(task);
-    find('.task-due').textContent =
-      `${overdue ? 'Overdue' : 'Due'}: ${formatDate(task.dueDate)}`;
-    find('.task-due').classList.toggle('overdue', overdue);
+    find('.task-due').textContent = `Due: ${formatDate(task.dueDate)}`;
   }
+
+  updateCountdown(element, task);
 
   return element;
 };
@@ -170,7 +201,8 @@ const readTaskForm = (form) => {
     title: values.title,
     description: values.description || undefined,
     priority: values.priority,
-    dueDate: values.dueDate || undefined,
+    // The input gives local time, and toISOString converts it to UTC
+    dueDate: values.dueDate ? new Date(values.dueDate).toISOString() : undefined,
   };
 };
 
@@ -277,7 +309,7 @@ const openEditDialog = (task) => {
   elements.title.value = task.title;
   elements.description.value = task.description ?? '';
   elements.priority.value = task.priority;
-  elements.dueDate.value = task.dueDate?.slice(0, 10) ?? '';
+  elements.dueDate.value = task.dueDate ? toInputValue(task.dueDate) : '';
   editDialog.showModal();
 };
 
@@ -356,5 +388,12 @@ byId('next-page').addEventListener('click', () => {
 });
 
 byId('retry').addEventListener('click', loadTasks);
+
+// One timer updates every countdown on the page
+setInterval(() => {
+  for (const element of taskList.children) {
+    updateCountdown(element, findTask(element));
+  }
+}, SECOND_MS);
 
 loadTasks();

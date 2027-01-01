@@ -7,6 +7,7 @@ A task manager with a REST API built in Node.js, Express and MongoDB, and a dash
 ## Features
 
 - Create, view, edit, complete and delete tasks
+- Nearest deadlines first, each with a live countdown
 - Search by title, filter by status and priority, sort by date, and page through results
 - Request validation that reports every invalid field at once
 - One JSON format for all errors, without exposing internal details
@@ -80,7 +81,7 @@ POST and PUT accept these fields:
 | `description` | text | Optional, up to 1000 characters |
 | `completed` | boolean | Optional, default `false` |
 | `priority` | text | `low`, `medium` or `high`, default `medium` |
-| `dueDate` | date | Optional, such as `2027-02-01` |
+| `dueDate` | date or date and time | Optional, such as `2027-02-01T18:30:00+05:30`. A date alone means midnight UTC |
 
 PATCH accepts `{ "completed": true }` or `{ "completed": false }`.
 
@@ -93,10 +94,12 @@ All of them are optional and can be combined.
 | `search` | Text to find in the title, ignoring case | none |
 | `completed` | `true` or `false` | all |
 | `priority` | `low`, `medium` or `high` | all |
-| `sortBy` | `createdAt` or `dueDate` | `createdAt` |
+| `sortBy` | `createdAt`, `dueDate` or `urgency` | `createdAt` |
 | `order` | `asc` or `desc` | `desc` |
 | `page` | 1 or higher | `1` |
 | `limit` | 1 to 100 | `10` |
+
+`urgency` lists pending tasks first with the nearest due date at the top, then tasks without a date, then completed tasks. It ignores `order`. The dashboard uses it by default.
 
 Example: `GET /api/tasks?search=report&completed=false&sortBy=dueDate&order=asc`
 
@@ -182,7 +185,8 @@ frontend/
 
 - There are no user accounts, so anyone who can reach the server can change any task. Add authentication before putting it online.
 - Title search scans the tasks instead of using an index, which suits small data sets.
-- When sorting by due date in ascending order, tasks without a date come first.
+- Sorting by `urgency` happens in memory instead of using an index, which also suits small data sets.
+- With `sortBy=dueDate` in ascending order, tasks without a date come first.
 
 ## More documentation
 

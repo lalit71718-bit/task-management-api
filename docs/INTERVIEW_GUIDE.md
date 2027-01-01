@@ -108,7 +108,7 @@ Zod protects the API and gives clear messages before any logic runs. Mongoose pr
 Not by default for methods such as `findByIdAndUpdate()`. I pass `runValidators: true` there. PUT uses `save()`, which always validates.
 
 **32. Which indexes did you add, and why?**
-One for newest first, one for status plus newest first, and one for due date. Each matches a query the list runs. I checked with `explain()` that MongoDB uses them and does not sort in memory.
+One for newest first, one for status plus newest first, and one for due date. Each matches a query the list runs. I checked with `explain()` that MongoDB uses them for those sorts. The `urgency` sort is different: it sorts by a calculated field, so it happens in memory.
 
 **33. Why not index every field?**
 Every index uses storage and must be updated on each write. `priority` has only three values, so an index on it alone would narrow results very little.
@@ -139,59 +139,68 @@ Not efficiently. It looks for text anywhere in the title, and a normal index onl
 **41. What is the bug in `Boolean(req.query.completed)`?**
 The query value is text, and `Boolean("false")` is `true`. I accept only `"true"` or `"false"` and convert by comparison.
 
-**42. Why limit the page size to 100?**
+**42. How does the "nearest due first" sort work?**
+`sortBy=urgency` runs an aggregation. It adds a temporary field that marks tasks without a due date, then sorts by completed, that field and the due date. A plain ascending sort would put tasks without a date first.
+
+**43. Why limit the page size to 100?**
 Otherwise one request could ask for every task and overload the server.
 
 ## Errors and validation
 
-**43. How does centralized error handling work?**
+**44. How does centralized error handling work?**
 Every error reaches `errorHandler` through `next(error)`. It maps known errors to the right status, turns anything unknown into a generic 500, and always returns the same JSON shape.
 
-**44. How does Express recognise an error handler?**
+**45. How does Express recognise an error handler?**
 By its four parameters: `(err, req, res, next)`. That is why `next` must stay even if it looks unused.
 
-**45. Why create an `ApiError` class?**
+**46. Why create an `ApiError` class?**
 A normal `Error` has no status code. `ApiError` carries the status, a safe message and an optional list of field errors.
 
-**46. Is `asyncHandler` needed in Express 5?**
+**47. Is `asyncHandler` needed in Express 5?**
 No. Express 5 forwards errors from async handlers automatically, while Express 4 did not. I kept it because it shows the mechanism and is common in existing codebases.
 
-**47. Why hide the details of 500 errors?**
+**48. Why hide the details of 500 errors?**
 Stack traces and database messages can reveal file paths and internal structure. The full error goes to the server log instead.
 
-**48. Why does `validate` return a function?**
+**49. Why does `validate` return a function?**
 It is called once per route with that route's schemas, and it returns the middleware Express runs. One function then works for every route.
 
 ## Security
 
-**49. How do you protect secrets?**
+**50. How do you protect secrets?**
 They live in `.env`, which Git ignores. `.env.example` shows the variable names without real secrets. The startup log prints only the database host and name, never the full connection string.
 
-**50. How does the app prevent XSS?**
+**51. How does the app prevent XSS?**
 The frontend inserts user text with `textContent`, so HTML in a title is shown as plain text and never runs.
 
-**51. What stops a client from setting `createdAt` or `_id`?**
+**52. What stops a client from setting `createdAt` or `_id`?**
 Zod removes every field that is not in the schema before the data reaches the service.
 
-**52. Is this API ready for public use?**
+**53. Is this API ready for public use?**
 Not yet. It has no login, so anyone who can reach it can change any task. It would also need rate limiting, HTTPS and monitoring.
 
 ## Frontend and testing
 
-**53. Why check `response.ok` after `fetch`?**
+**54. Why check `response.ok` after `fetch`?**
 `fetch` rejects only when no response arrives. A 400 or 500 still counts as a response, so the code must check it.
 
-**54. What is debouncing, and where is it used?**
+**55. What is debouncing, and where is it used?**
 Waiting until an action pauses before reacting. The search waits 300 ms after the last key, so fast typing sends one request.
 
-**55. How do you handle search responses that arrive out of order?**
+**56. How do you handle search responses that arrive out of order?**
 Each request gets a number. If a newer request has started, the older answer is ignored.
 
-**56. What is the difference between your two test files?**
+**57. How does the countdown work, and why is it not on the server?**
+One timer runs each second and compares each due date with the current time. The server only stores the date. Sending a changing countdown from it would need constant requests.
+
+**58. How do you handle time zones?**
+The browser converts the chosen local time to UTC before sending it, MongoDB stores UTC, and the page converts it back to local time for display.
+
+**59. What is the difference between your two test files?**
 `task.controller.test.js` mocks the service and tests the HTTP layer without a database. `task.api.test.js` tests the whole path, including MongoDB.
 
-**57. How do the tests avoid real data?**
+**60. How do the tests avoid real data?**
 They never read `MONGODB_URI`. They always use a database named `task_management_test` and delete it afterwards.
 
-**58. How do you know the tests are useful?**
+**61. How do you know the tests are useful?**
 I added deliberate bugs to copies of the code, such as wrong pagination maths, and confirmed that the tests failed.

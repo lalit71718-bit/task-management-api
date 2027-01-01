@@ -5,6 +5,18 @@ const createTask = (data) => Task.create(data);
 // Makes characters such as . * ( match themselves instead of acting as a pattern
 const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+// Pending tasks first, nearest due date at the top, tasks without a date after them.
+// A normal sort puts missing dates first, so this adds a temporary field to sort by.
+const findByUrgency = (filter, skip, limit) =>
+  Task.aggregate([
+    { $match: filter },
+    { $set: { hasNoDueDate: { $lte: ['$dueDate', null] } } },
+    { $sort: { completed: 1, hasNoDueDate: 1, dueDate: 1, _id: 1 } },
+    { $skip: skip },
+    { $limit: limit },
+    { $unset: 'hasNoDueDate' },
+  ]);
+
 const getTasks = async ({
   search,
   completed,
@@ -31,12 +43,12 @@ const getTasks = async ({
   // _id breaks ties, so tasks with equal dates keep the same order on every page
   const direction = order === 'asc' ? 1 : -1;
   const sort = { [sortBy]: direction, _id: direction };
+  const skip = (page - 1) * limit;
 
   const [tasks, total] = await Promise.all([
-    Task.find(filter)
-      .sort(sort)
-      .skip((page - 1) * limit)
-      .limit(limit),
+    sortBy === 'urgency'
+      ? findByUrgency(filter, skip, limit)
+      : Task.find(filter).sort(sort).skip(skip).limit(limit),
     Task.countDocuments(filter),
   ]);
 
