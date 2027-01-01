@@ -187,7 +187,7 @@ GET /api/tasks?search=report&completed=false&priority=high&sortBy=dueDate&order=
 |---|---|
 | Search | Match part of the title |
 | Filtering | Keep only tasks with a given status or priority |
-| Sorting | Order by `createdAt` or `dueDate` |
+| Sorting | Order by `createdAt`, `dueDate` or `urgency` (nearest deadline first) |
 | Pagination | Return one page at a time: `skip = (page - 1) * limit` |
 
 For page 2 with a limit of 10, the database skips 10 tasks and returns the next 10.

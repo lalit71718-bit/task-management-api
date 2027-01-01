@@ -4,6 +4,8 @@ A task manager with a REST API built in Node.js, Express and MongoDB, and a dash
 
 ![The dashboard, with a form for new tasks beside a filterable task list](docs/screenshot.png)
 
+**New to these ideas?** Start with the [concept notes in simple words](#concept-notes-in-simple-words).
+
 ## Features
 
 - Create, view, edit, complete and delete tasks
@@ -181,6 +183,120 @@ frontend/
     └── app.js     Updates the page and handles events
 ```
 
+## Concept notes in simple words
+
+Short notes on the ideas used in this project, and where to see each one.
+
+### The big picture: a restaurant
+
+| Restaurant | This project | Its job |
+|---|---|---|
+| Customer | Frontend | Asks for something |
+| Menu | Routes | Lists what you can ask for |
+| Person checking the order | Validation | Stops orders that make no sense |
+| Waiter | Controller | Takes the order and brings back the result |
+| Chef | Service | Does the real work |
+| Storeroom rules | Model | Decide what can be stored, and in what form |
+| Storeroom | MongoDB | Keeps everything |
+
+The waiter does not cook, and the chef does not talk to customers. Each part has one job. This is called **separation of concerns**.
+
+### Node.js and Express
+
+| Concept | In simple words | Where |
+|---|---|---|
+| Node.js | Runs JavaScript outside the browser, such as on a server | `backend/` |
+| Express | A tool that makes it easy to receive requests and send responses | `app.js` |
+| Module | One file that shares code using `module.exports`, and other files load it with `require` | Every backend file |
+| Middleware | A checkpoint that a request passes through. It can stop the request or let it continue with `next()` | `middlewares/` |
+| `req` and `res` | `req` is what the client sent. `res` is what you send back | `controllers/` |
+| `async` and `await` | Wait for slow work, such as a database call, while Node serves other requests | `controllers/`, `services/` |
+| Environment variables | Settings and secrets kept outside the code | `.env.example` |
+
+### REST API
+
+An **API** lets two programs talk to each other. In a **REST** API, the URL says *what* you want and the method says *what to do* with it.
+
+| Method | Meaning | Example |
+|---|---|---|
+| GET | Read | Show my tasks |
+| POST | Create | Add a task |
+| PUT | Replace everything | Save the edited task |
+| PATCH | Change one part | Tick a task as done |
+| DELETE | Remove | Delete a task |
+
+| Status code | Meaning |
+|---|---|
+| 200 | It worked |
+| 201 | Something new was created |
+| 400 | The client sent something wrong |
+| 404 | It does not exist |
+| 500 | The server had a problem |
+
+### Database
+
+| Concept | In simple words | Where |
+|---|---|---|
+| Document | One saved record, such as one task | MongoDB |
+| Collection | A group of records, such as all tasks | MongoDB |
+| Schema | The rules for a record: which fields, which types | `models/task.model.js` |
+| Model | The tool built from the schema to save and find records | `models/task.model.js` |
+| CRUD | Create, Read, Update, Delete: the four basic actions | `services/task.service.js` |
+| Index | Like the index of a book: finds things without reading every page, but takes space and must be kept up to date | `models/task.model.js` |
+
+### Checking input and handling errors
+
+| Concept | In simple words | Where |
+|---|---|---|
+| Validation | Check the data before using it. Never trust what the client sends | `validators/`, `middlewares/` |
+| `ApiError` | An error that also carries a status code | `utils/ApiError.js` |
+| `asyncHandler` | Catches errors from async functions and passes them on | `utils/asyncHandler.js` |
+| Central error handler | One place that turns every error into the same JSON format | `middlewares/error.middleware.js` |
+
+### Showing a list of tasks
+
+| Concept | In simple words | Where |
+|---|---|---|
+| Search | Find titles that contain some text | `services/task.service.js` |
+| Filter | Keep only some tasks, such as pending ones | `services/task.service.js` |
+| Sort | Put tasks in order, such as nearest deadline first | `services/task.service.js` |
+| Pagination | Send one page at a time, not everything. Page 3 with 10 per page skips the first 20 tasks | `services/task.service.js` |
+| Aggregation | Steps that MongoDB runs one after another. Used to put the nearest deadline first | `services/task.service.js` |
+
+### Frontend
+
+| Concept | In simple words | Where |
+|---|---|---|
+| `fetch` | Sends a request from the browser to the API | `js/api.js` |
+| Event delegation | One listener on the whole list handles the buttons on every card | `js/app.js` |
+| Debouncing | Wait until typing stops, then search once | `js/app.js` |
+| Preventing XSS | Show user text as plain text, so code typed in a title never runs | `js/app.js` |
+| Countdown | Due time minus the current time, worked out again every second | `js/app.js` |
+| UTC | One standard time used for saving dates. The page shows them in your local time | `js/app.js` |
+
+### Testing
+
+| Concept | In simple words | Where |
+|---|---|---|
+| Automated test | Code that checks your code | `tests/` |
+| Mock | A fake version of a part, so you can test the rest alone | `tests/task.controller.test.js` |
+| Test database | A separate database, so tests never touch real tasks | `tests/task.api.test.js` |
+
+### One request from start to finish
+
+You tick a task as completed:
+
+1. The browser sends `PATCH /api/tasks/:id/complete` with `{ "completed": true }`.
+2. The **route** matches the URL and method.
+3. **Validation** checks the ID and the value.
+4. The **controller** passes them to the service.
+5. The **service** updates the task through the **model**.
+6. **MongoDB** saves the change.
+7. The **controller** sends back status 200 and the updated task.
+8. The page shows a message and reloads the list.
+
+If a step fails, the **error handler** sends a clear message instead.
+
 ## Current limits
 
 - There are no user accounts, so anyone who can reach the server can change any task. Add authentication before putting it online.
@@ -191,5 +307,5 @@ frontend/
 ## More documentation
 
 - [Testing guide](docs/TESTING.md): automated tests and Postman
-- [Backend concepts](docs/CONCEPTS.md): the ideas used and where to find them
+- [Backend concepts](docs/CONCEPTS.md): the same ideas in more detail, with code
 - [Interview guide](docs/INTERVIEW_GUIDE.md): questions and answers about the design
