@@ -5,13 +5,14 @@ const {
   taskBodySchema,
   completionBodySchema,
   taskIdSchema,
+  taskQuerySchema,
 } = require('../validators/task.validator');
 
 const router = express.Router();
 
 // These paths are added to /api/tasks, which is set in app.js
 router.post('/', validate({ body: taskBodySchema }), taskController.createTask);
-router.get('/', taskController.getTasks);
+router.get('/', validate({ query: taskQuerySchema }), taskController.getTasks);
 router.get('/:id', validate({ params: taskIdSchema }), taskController.getTaskById);
 router.put(
   '/:id',

@@ -40,11 +40,11 @@ flowchart TD
 | 13 | Environment variables | `.env.example`, `server.js` | ✅ |
 | 14 | Input validation | `validators/task.validator.js`, `middlewares/validate.middleware.js` | ✅ |
 | 15 | Centralized error handling | `middlewares/error.middleware.js`, `utils/ApiError.js` | ✅ |
-| 16 | Query parameters | `controllers/` | 🔜 Phase 7 |
-| 17 | Pagination | `services/` | 🔜 Phase 7 |
-| 18 | Filtering | `services/` | 🔜 Phase 7 |
-| 19 | Sorting | `services/` | 🔜 Phase 7 |
-| 20 | Search | `services/` | 🔜 Phase 7 |
+| 16 | Query parameters | `validators/task.validator.js`, `controllers/task.controller.js` | ✅ |
+| 17 | Pagination | `services/task.service.js` | ✅ |
+| 18 | Filtering | `services/task.service.js` | ✅ |
+| 19 | Sorting | `services/task.service.js` | ✅ |
+| 20 | Search | `services/task.service.js` | ✅ |
 | 21 | Separation of concerns | Every layer in `backend/` | ✅ |
 | 22 | API testing | Postman, Jest, Supertest | 🔜 Phase 9 |
 

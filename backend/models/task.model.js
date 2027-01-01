@@ -35,9 +35,10 @@ const taskSchema = new mongoose.Schema(
   }
 );
 
-// Each index supports a query that the task list will run
-taskSchema.index({ createdAt: -1 }); // newest tasks first
-taskSchema.index({ completed: 1, createdAt: -1 }); // filter by status, newest first
-taskSchema.index({ dueDate: 1 }); // sort by due date
+// Each index supports a query that the task list runs.
+// _id is included because the list uses it to break ties when sorting.
+taskSchema.index({ createdAt: -1, _id: -1 }); // newest tasks first
+taskSchema.index({ completed: 1, createdAt: -1, _id: -1 }); // filter by status, newest first
+taskSchema.index({ dueDate: 1, _id: 1 }); // sort by due date
 
 module.exports = mongoose.model('Task', taskSchema);

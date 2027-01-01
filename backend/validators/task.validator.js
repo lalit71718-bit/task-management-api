@@ -41,4 +41,40 @@ const taskIdSchema = z.object({
   id: z.string().regex(/^[0-9a-fA-F]{24}$/, 'Invalid task ID'),
 });
 
-module.exports = { taskBodySchema, completionBodySchema, taskIdSchema };
+// Query values always arrive as text, so numbers and booleans are converted here
+const taskQuerySchema = z.object({
+  search: z
+    .string('Search must be a single text value')
+    .trim()
+    .max(100, 'Search cannot be longer than 100 characters')
+    .optional(),
+  completed: z
+    .enum(['true', 'false'], 'Completed must be true or false')
+    .transform((value) => value === 'true')
+    .optional(),
+  priority: z
+    .enum(['low', 'medium', 'high'], 'Priority must be low, medium or high')
+    .optional(),
+  sortBy: z
+    .enum(['createdAt', 'dueDate'], 'sortBy must be createdAt or dueDate')
+    .default('createdAt'),
+  order: z.enum(['asc', 'desc'], 'Order must be asc or desc').default('desc'),
+  page: z.coerce
+    .number('Page must be a number')
+    .int('Page must be a whole number')
+    .min(1, 'Page must be at least 1')
+    .default(1),
+  limit: z.coerce
+    .number('Limit must be a number')
+    .int('Limit must be a whole number')
+    .min(1, 'Limit must be at least 1')
+    .max(100, 'Limit cannot be more than 100')
+    .default(10),
+});
+
+module.exports = {
+  taskBodySchema,
+  completionBodySchema,
+  taskIdSchema,
+  taskQuerySchema,
+};

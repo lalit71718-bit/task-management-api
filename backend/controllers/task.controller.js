@@ -13,12 +13,13 @@ const createTask = asyncHandler(async (req, res) => {
 });
 
 const getTasks = asyncHandler(async (req, res) => {
-  const tasks = await taskService.getTasks();
+  const { tasks, pagination } = await taskService.getTasks(req.validated.query);
 
   res.status(200).json({
     success: true,
     message: 'Tasks retrieved successfully',
     data: tasks,
+    pagination,
   });
 });
 

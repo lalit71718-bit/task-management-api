@@ -2,7 +2,49 @@ const Task = require('../models/task.model');
 
 const createTask = (data) => Task.create(data);
 
-const getTasks = () => Task.find().sort({ createdAt: -1 });
+// Makes characters such as . * ( match themselves instead of acting as a pattern
+const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+const getTasks = async ({
+  search,
+  completed,
+  priority,
+  sortBy,
+  order,
+  page,
+  limit,
+}) => {
+  const filter = {};
+
+  if (search) {
+    filter.title = { $regex: escapeRegex(search), $options: 'i' };
+  }
+
+  if (completed !== undefined) {
+    filter.completed = completed;
+  }
+
+  if (priority) {
+    filter.priority = priority;
+  }
+
+  // _id breaks ties, so tasks with equal dates keep the same order on every page
+  const direction = order === 'asc' ? 1 : -1;
+  const sort = { [sortBy]: direction, _id: direction };
+
+  const [tasks, total] = await Promise.all([
+    Task.find(filter)
+      .sort(sort)
+      .skip((page - 1) * limit)
+      .limit(limit),
+    Task.countDocuments(filter),
+  ]);
+
+  return {
+    tasks,
+    pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
+  };
+};
 
 const getTaskById = (id) => Task.findById(id);
 

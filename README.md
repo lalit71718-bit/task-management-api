@@ -2,7 +2,7 @@
 
 A task management application with a Node.js, Express and MongoDB backend and a vanilla JavaScript frontend. It is being built in phases, with a focus on clean backend architecture.
 
-> **Status: in progress.** All six task endpoints work with MongoDB today, with request validation and JSON error responses. Search, filters, pagination and the frontend are not built yet.
+> **Status: in progress.** All six task endpoints work with MongoDB today, with validation, JSON error responses, search, filters, sorting and pagination. The frontend and automated tests are not built yet.
 
 For the ideas behind the code, see [Backend concepts in this project](docs/CONCEPTS.md).
 
@@ -14,7 +14,7 @@ For the ideas behind the code, see [Backend concepts in this project](docs/CONCE
 - [x] Phase 4: Task model
 - [x] Phase 5: Routes, controllers and services
 - [x] Phase 6: Validation and error handling
-- [ ] Phase 7: Search, filtering, sorting and pagination
+- [x] Phase 7: Search, filtering, sorting and pagination
 - [ ] Phase 8: Frontend
 - [ ] Phase 9: Testing
 - [ ] Phase 10: Final documentation
@@ -82,7 +82,7 @@ Set these in `backend/.env`, which is never committed.
 | Method | Endpoint | Purpose |
 |---|---|---|
 | POST | `/api/tasks` | Create a task |
-| GET | `/api/tasks` | List all tasks, newest first |
+| GET | `/api/tasks` | List tasks with search, filters, sorting and pagination |
 | GET | `/api/tasks/:id` | Get one task |
 | PUT | `/api/tasks/:id` | Replace a task (fields left out are reset) |
 | PATCH | `/api/tasks/:id/complete` | Change completion status |
@@ -103,6 +103,30 @@ Body for PATCH: `{ "completed": true }`
 
 Successful responses contain `success`, `message` and `data`. 
 
+### Query parameters for `GET /api/tasks`
+
+All of them are optional and can be combined.
+
+| Parameter | Values | Default |
+|---|---|---|
+| `search` | Text to find in the title, ignoring case | none |
+| `completed` | `true` or `false` | all |
+| `priority` | `low`, `medium` or `high` | all |
+| `sortBy` | `createdAt` or `dueDate` | `createdAt` |
+| `order` | `asc` or `desc` | `desc` |
+| `page` | 1 or higher | `1` |
+| `limit` | 1 to 100 | `10` |
+
+Example: `GET /api/tasks?search=report&completed=false&sortBy=dueDate&order=asc&page=1&limit=5`
+
+List responses also include:
+
+```json
+"pagination": { "page": 1, "limit": 10, "total": 25, "totalPages": 3 }
+```
+
+Tasks without a due date come first when sorting by `dueDate` in ascending order.
+
 ### Errors
 
 Every error has the same shape. `errors` appears only when validation fails.
@@ -117,7 +141,7 @@ Every error has the same shape. `errors` appears only when validation fails.
 
 | Status | When |
 |---|---|
-| 400 | Invalid body, invalid JSON or invalid task ID |
+| 400 | Invalid body, JSON, task ID or query parameter |
 | 404 | The task or route does not exist |
 | 413 | The request body is too large |
 | 500 | Unexpected server error. Details are logged, not returned |
