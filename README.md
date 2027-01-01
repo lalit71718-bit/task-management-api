@@ -4,6 +4,8 @@ A task management application with a Node.js, Express and MongoDB backend and a 
 
 > **Status: in progress.** The Express server and a health check endpoint work today. The task endpoints, database connection and frontend are not built yet.
 
+For the ideas behind the code, see [Backend concepts in this project](docs/CONCEPTS.md).
+
 ## Progress
 
 - [x] Phase 1: Project initialization
