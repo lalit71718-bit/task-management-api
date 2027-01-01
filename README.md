@@ -2,7 +2,7 @@
 
 A task management application with a Node.js, Express and MongoDB backend and a vanilla JavaScript frontend. It is being built in phases, with a focus on clean backend architecture.
 
-> **Status: in progress.** The API and the browser dashboard both work today. Automated tests are not built yet.
+> **Status: in progress.** The API, the browser dashboard and the automated tests all work today. Only the final documentation is left.
 
 For the ideas behind the code, see [Backend concepts in this project](docs/CONCEPTS.md).
 
@@ -16,7 +16,7 @@ For the ideas behind the code, see [Backend concepts in this project](docs/CONCE
 - [x] Phase 6: Validation and error handling
 - [x] Phase 7: Search, filtering, sorting and pagination
 - [x] Phase 8: Frontend
-- [ ] Phase 9: Testing
+- [x] Phase 9: Testing
 - [ ] Phase 10: Final documentation
 
 ## Tech stack
@@ -29,6 +29,7 @@ For the ideas behind the code, see [Backend concepts in this project](docs/CONCE
 | Validation | Zod |
 | Configuration | dotenv |
 | Frontend | HTML, CSS, vanilla JavaScript |
+| Testing | Jest, Supertest, Postman |
 | Development | nodemon |
 
 ## Getting started
@@ -53,6 +54,9 @@ Run these from `backend/`.
 |---|---|
 | `npm run dev` | Starts the server and restarts it when files change |
 | `npm start` | Starts the server with plain Node.js |
+| `npm test` | Runs the automated tests, using a separate test database |
+
+See the [testing guide](docs/TESTING.md) for details and a Postman collection.
 
 ### Environment variables
 
@@ -148,7 +152,7 @@ Every error has the same shape. `errors` appears only when validation fails.
 
 ## Architecture
 
-The target design is MVC with a separate service layer:
+The app uses MVC with a separate service layer:
 
 ```mermaid
 flowchart TD
@@ -178,6 +182,7 @@ backend/
 │   └── task.routes.js   Maps URLs and methods to controllers
 ├── services/
 │   └── task.service.js   Task logic and database operations
+├── tests/           Automated tests
 ├── utils/
 │   ├── ApiError.js       Error with an HTTP status code
 │   └── asyncHandler.js   Passes async errors to the error handler

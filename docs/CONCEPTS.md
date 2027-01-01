@@ -2,13 +2,13 @@
 
 This guide explains the backend ideas behind the Task Management API and where each one lives in the code.
 
-**Status:** ✅ in the code now, 🔜 planned for the phase shown. Files marked 🔜 do not exist yet.
+**Status:** ✅ in the code now.
 
 ## The basic idea
 
 The app lets users create, view, update, complete and delete tasks. The browser never talks to the database directly. It sends HTTP requests to the backend, which checks them, applies the rules, reads or writes MongoDB, and replies with JSON.
 
-Each layer has one job (this is the target design):
+Each layer has one job:
 
 ```mermaid
 flowchart TD
@@ -46,7 +46,7 @@ flowchart TD
 | 19 | Sorting | `services/task.service.js` | ✅ |
 | 20 | Search | `services/task.service.js` | ✅ |
 | 21 | Separation of concerns | Every layer in `backend/` | ✅ |
-| 22 | API testing | Postman, Jest, Supertest | 🔜 Phase 9 |
+| 22 | API testing | `tests/`, and the [testing guide](TESTING.md) | ✅ |
 
 All paths are inside `backend/`, except `frontend/`.
 
