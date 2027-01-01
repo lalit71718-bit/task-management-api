@@ -27,15 +27,15 @@ flowchart TD
 |---|---|---|---|
 | 1 | CommonJS modules | `app.js`, `server.js` | ✅ |
 | 2 | Express application setup | `app.js`, `server.js` | ✅ |
-| 3 | REST API architecture | `routes/` | 🔜 Phase 5 |
-| 4 | HTTP methods and status codes | `app.js` (GET, 200), then `controllers/` | ✅ started |
+| 3 | REST API architecture | `routes/task.routes.js` | ✅ |
+| 4 | HTTP methods and status codes | `routes/task.routes.js`, `controllers/task.controller.js` | ✅ started |
 | 5 | Middleware execution order | `app.js` | ✅ started |
 | 6 | Request and response objects | `app.js` | ✅ |
-| 7 | Async/await | `config/db.js`, `server.js`, then `services/` and `controllers/` | ✅ started |
+| 7 | Async/await | `config/db.js`, `server.js`, `services/`, `controllers/` | ✅ |
 | 8 | Promise handling | `utils/asyncHandler.js` | 🔜 Phase 6 |
-| 9 | MVC architecture | `models/`, `controllers/`, `frontend/` | 🔜 Phase 5 |
-| 10 | Service layer | `services/` | 🔜 Phase 5 |
-| 11 | MongoDB CRUD operations | `services/` | 🔜 Phase 5 |
+| 9 | MVC architecture | `models/`, `controllers/`, then `frontend/` as the view | ✅ started |
+| 10 | Service layer | `services/task.service.js` | ✅ |
+| 11 | MongoDB CRUD operations | `services/task.service.js` | ✅ |
 | 12 | Mongoose schemas and models | `models/task.model.js` | ✅ |
 | 13 | Environment variables | `.env.example`, `server.js` | ✅ |
 | 14 | Input validation | `validators/`, `middlewares/` | 🔜 Phase 6 |
@@ -45,7 +45,7 @@ flowchart TD
 | 18 | Filtering | `services/` | 🔜 Phase 7 |
 | 19 | Sorting | `services/` | 🔜 Phase 7 |
 | 20 | Search | `services/` | 🔜 Phase 7 |
-| 21 | Separation of concerns | `app.js` and `server.js`, then every layer | ✅ started |
+| 21 | Separation of concerns | Every layer in `backend/` | ✅ |
 | 22 | API testing | Postman, Jest, Supertest | 🔜 Phase 9 |
 
 All paths are inside `backend/`, except `frontend/`.

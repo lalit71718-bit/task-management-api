@@ -2,7 +2,7 @@
 
 A task management application with a Node.js, Express and MongoDB backend and a vanilla JavaScript frontend. It is being built in phases, with a focus on clean backend architecture.
 
-> **Status: in progress.** The Express server, MongoDB connection, Task model and a health check endpoint work today. The task endpoints and frontend are not built yet.
+> **Status: in progress.** All six task endpoints work with MongoDB today. Request validation, JSON error responses, search, filters, pagination and the frontend are not built yet.
 
 For the ideas behind the code, see [Backend concepts in this project](docs/CONCEPTS.md).
 
@@ -12,7 +12,7 @@ For the ideas behind the code, see [Backend concepts in this project](docs/CONCE
 - [x] Phase 2: Express setup
 - [x] Phase 3: Database connection
 - [x] Phase 4: Task model
-- [ ] Phase 5: Routes, controllers and services
+- [x] Phase 5: Routes, controllers and services
 - [ ] Phase 6: Validation and error handling
 - [ ] Phase 7: Search, filtering, sorting and pagination
 - [ ] Phase 8: Frontend
@@ -77,16 +77,31 @@ Set these in `backend/.env`, which is never committed.
 }
 ```
 
-### Planned
+### Tasks
 
 | Method | Endpoint | Purpose |
 |---|---|---|
 | POST | `/api/tasks` | Create a task |
-| GET | `/api/tasks` | List tasks with search, filters, sorting and pagination |
+| GET | `/api/tasks` | List all tasks, newest first |
 | GET | `/api/tasks/:id` | Get one task |
-| PUT | `/api/tasks/:id` | Update a task |
+| PUT | `/api/tasks/:id` | Replace a task (fields left out are reset) |
 | PATCH | `/api/tasks/:id/complete` | Change completion status |
 | DELETE | `/api/tasks/:id` | Delete a task |
+
+Example body for POST and PUT (only `title` is required):
+
+```json
+{
+  "title": "Write report",
+  "description": "First quarter summary",
+  "priority": "high",
+  "dueDate": "2027-02-01"
+}
+```
+
+Body for PATCH: `{ "completed": true }`
+
+Successful responses contain `success`, `message` and `data`. A task that does not exist returns 404 with `success` and `message`.
 
 ## Architecture
 
@@ -109,8 +124,14 @@ backend/
 ├── app.js          Builds the Express app: middleware and routes
 ├── config/
 │   └── db.js       Connects to MongoDB
+├── controllers/
+│   └── task.controller.js   Reads requests and sends responses
 ├── models/
 │   └── task.model.js   Task fields, rules and indexes
+├── routes/
+│   └── task.routes.js   Maps URLs and methods to controllers
+├── services/
+│   └── task.service.js   Task logic and database operations
 ├── server.js       Loads settings, connects to MongoDB, starts the server
 ├── .env.example    Template for backend/.env
 └── package.json    Dependencies and scripts
