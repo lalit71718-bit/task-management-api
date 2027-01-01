@@ -33,7 +33,7 @@ flowchart TD
 | 6 | Request and response objects | `app.js` | ✅ |
 | 7 | Async/await | `config/db.js`, `server.js`, `services/`, `controllers/` | ✅ |
 | 8 | Promise handling | `utils/asyncHandler.js` | ✅ |
-| 9 | MVC architecture | `models/`, `controllers/`, then `frontend/` as the view | ✅ started |
+| 9 | MVC architecture | `models/`, `controllers/`, and `frontend/` as the view | ✅ |
 | 10 | Service layer | `services/task.service.js` | ✅ |
 | 11 | MongoDB CRUD operations | `services/task.service.js` | ✅ |
 | 12 | Mongoose schemas and models | `models/task.model.js` | ✅ |

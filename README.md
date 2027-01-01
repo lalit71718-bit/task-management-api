@@ -2,7 +2,7 @@
 
 A task management application with a Node.js, Express and MongoDB backend and a vanilla JavaScript frontend. It is being built in phases, with a focus on clean backend architecture.
 
-> **Status: in progress.** All six task endpoints work with MongoDB today, with validation, JSON error responses, search, filters, sorting and pagination. The frontend and automated tests are not built yet.
+> **Status: in progress.** The API and the browser dashboard both work today. Automated tests are not built yet.
 
 For the ideas behind the code, see [Backend concepts in this project](docs/CONCEPTS.md).
 
@@ -15,7 +15,7 @@ For the ideas behind the code, see [Backend concepts in this project](docs/CONCE
 - [x] Phase 5: Routes, controllers and services
 - [x] Phase 6: Validation and error handling
 - [x] Phase 7: Search, filtering, sorting and pagination
-- [ ] Phase 8: Frontend
+- [x] Phase 8: Frontend
 - [ ] Phase 9: Testing
 - [ ] Phase 10: Final documentation
 
@@ -28,7 +28,7 @@ For the ideas behind the code, see [Backend concepts in this project](docs/CONCE
 | Database | MongoDB with Mongoose |
 | Validation | Zod |
 | Configuration | dotenv |
-| Frontend | HTML, CSS, vanilla JavaScript (planned) |
+| Frontend | HTML, CSS, vanilla JavaScript |
 | Development | nodemon |
 
 ## Getting started
@@ -43,7 +43,7 @@ cp .env.example .env
 npm run dev
 ```
 
-Then open http://localhost:5000/api/health.
+Then open http://localhost:5000 to use the app. Express serves the frontend, so it needs no separate server.
 
 ### Scripts
 
@@ -186,6 +186,14 @@ backend/
 ├── server.js       Loads settings, connects to MongoDB, starts the server
 ├── .env.example    Template for backend/.env
 └── package.json    Dependencies and scripts
+
+frontend/
+├── index.html      Page structure
+├── css/
+│   └── style.css   Layout and styling
+└── js/
+    ├── api.js      Sends requests to the API
+    └── app.js      Updates the page and handles events
 ```
 
 `app.js` and `server.js` are separate so that tests can import the app without opening a port.
