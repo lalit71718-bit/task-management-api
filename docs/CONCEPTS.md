@@ -36,7 +36,7 @@ flowchart TD
 | 9 | MVC architecture | `models/`, `controllers/`, `frontend/` | 🔜 Phase 5 |
 | 10 | Service layer | `services/` | 🔜 Phase 5 |
 | 11 | MongoDB CRUD operations | `services/` | 🔜 Phase 5 |
-| 12 | Mongoose schemas and models | `models/` | 🔜 Phase 4 |
+| 12 | Mongoose schemas and models | `models/task.model.js` | ✅ |
 | 13 | Environment variables | `.env.example`, `server.js` | ✅ |
 | 14 | Input validation | `validators/`, `middlewares/` | 🔜 Phase 6 |
 | 15 | Centralized error handling | `middlewares/`, `utils/ApiError.js` | 🔜 Phase 6 |

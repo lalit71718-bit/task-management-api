@@ -2,7 +2,7 @@
 
 A task management application with a Node.js, Express and MongoDB backend and a vanilla JavaScript frontend. It is being built in phases, with a focus on clean backend architecture.
 
-> **Status: in progress.** The Express server, MongoDB connection and a health check endpoint work today. The task endpoints and frontend are not built yet.
+> **Status: in progress.** The Express server, MongoDB connection, Task model and a health check endpoint work today. The task endpoints and frontend are not built yet.
 
 For the ideas behind the code, see [Backend concepts in this project](docs/CONCEPTS.md).
 
@@ -11,7 +11,7 @@ For the ideas behind the code, see [Backend concepts in this project](docs/CONCE
 - [x] Phase 1: Project initialization
 - [x] Phase 2: Express setup
 - [x] Phase 3: Database connection
-- [ ] Phase 4: Task model
+- [x] Phase 4: Task model
 - [ ] Phase 5: Routes, controllers and services
 - [ ] Phase 6: Validation and error handling
 - [ ] Phase 7: Search, filtering, sorting and pagination
@@ -109,6 +109,8 @@ backend/
 ├── app.js          Builds the Express app: middleware and routes
 ├── config/
 │   └── db.js       Connects to MongoDB
+├── models/
+│   └── task.model.js   Task fields, rules and indexes
 ├── server.js       Loads settings, connects to MongoDB, starts the server
 ├── .env.example    Template for backend/.env
 └── package.json    Dependencies and scripts
