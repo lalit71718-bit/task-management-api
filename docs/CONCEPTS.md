@@ -31,7 +31,7 @@ flowchart TD
 | 4 | HTTP methods and status codes | `app.js` (GET, 200), then `controllers/` | ✅ started |
 | 5 | Middleware execution order | `app.js` | ✅ started |
 | 6 | Request and response objects | `app.js` | ✅ |
-| 7 | Async/await | `services/`, `controllers/` | 🔜 Phase 3 onward |
+| 7 | Async/await | `config/db.js`, `server.js`, then `services/` and `controllers/` | ✅ started |
 | 8 | Promise handling | `utils/asyncHandler.js` | 🔜 Phase 6 |
 | 9 | MVC architecture | `models/`, `controllers/`, `frontend/` | 🔜 Phase 5 |
 | 10 | Service layer | `services/` | 🔜 Phase 5 |

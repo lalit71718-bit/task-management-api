@@ -2,7 +2,7 @@
 
 A task management application with a Node.js, Express and MongoDB backend and a vanilla JavaScript frontend. It is being built in phases, with a focus on clean backend architecture.
 
-> **Status: in progress.** The Express server and a health check endpoint work today. The task endpoints, database connection and frontend are not built yet.
+> **Status: in progress.** The Express server, MongoDB connection and a health check endpoint work today. The task endpoints and frontend are not built yet.
 
 For the ideas behind the code, see [Backend concepts in this project](docs/CONCEPTS.md).
 
@@ -10,7 +10,7 @@ For the ideas behind the code, see [Backend concepts in this project](docs/CONCE
 
 - [x] Phase 1: Project initialization
 - [x] Phase 2: Express setup
-- [ ] Phase 3: Database connection
+- [x] Phase 3: Database connection
 - [ ] Phase 4: Task model
 - [ ] Phase 5: Routes, controllers and services
 - [ ] Phase 6: Validation and error handling
@@ -25,7 +25,7 @@ For the ideas behind the code, see [Backend concepts in this project](docs/CONCE
 |---|---|
 | Runtime | Node.js (CommonJS modules) |
 | Web framework | Express 5 |
-| Database | MongoDB with Mongoose (planned) |
+| Database | MongoDB with Mongoose |
 | Validation | Zod (planned) |
 | Configuration | dotenv |
 | Frontend | HTML, CSS, vanilla JavaScript (planned) |
@@ -33,7 +33,7 @@ For the ideas behind the code, see [Backend concepts in this project](docs/CONCE
 
 ## Getting started
 
-Requires Node.js 20.19 or later. MongoDB is not needed until the database phase.
+Requires Node.js 20.19 or later and a running MongoDB server (local or Atlas). The server exits with an error if it cannot connect.
 
 ```bash
 git clone <repository-url>
@@ -62,7 +62,7 @@ Set these in `backend/.env`, which is never committed.
 |---|---|---|
 | `NODE_ENV` | Application mode | `development` |
 | `PORT` | Port the server listens on | `5000` |
-| `MONGODB_URI` | MongoDB connection string (used from Phase 3) | `mongodb://127.0.0.1:27017/task_management` |
+| `MONGODB_URI` | MongoDB connection string | `mongodb://127.0.0.1:27017/task_management` |
 
 ## API
 
@@ -107,7 +107,9 @@ Current files:
 ```text
 backend/
 ├── app.js          Builds the Express app: middleware and routes
-├── server.js       Loads environment variables and starts the server
+├── config/
+│   └── db.js       Connects to MongoDB
+├── server.js       Loads settings, connects to MongoDB, starts the server
 ├── .env.example    Template for backend/.env
 └── package.json    Dependencies and scripts
 ```
