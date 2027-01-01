@@ -28,18 +28,18 @@ flowchart TD
 | 1 | CommonJS modules | `app.js`, `server.js` | ✅ |
 | 2 | Express application setup | `app.js`, `server.js` | ✅ |
 | 3 | REST API architecture | `routes/task.routes.js` | ✅ |
-| 4 | HTTP methods and status codes | `routes/task.routes.js`, `controllers/task.controller.js` | ✅ started |
-| 5 | Middleware execution order | `app.js` | ✅ started |
+| 4 | HTTP methods and status codes | `routes/task.routes.js`, `controllers/task.controller.js`, `middlewares/error.middleware.js` | ✅ |
+| 5 | Middleware execution order | `app.js`, `routes/task.routes.js` | ✅ |
 | 6 | Request and response objects | `app.js` | ✅ |
 | 7 | Async/await | `config/db.js`, `server.js`, `services/`, `controllers/` | ✅ |
-| 8 | Promise handling | `utils/asyncHandler.js` | 🔜 Phase 6 |
+| 8 | Promise handling | `utils/asyncHandler.js` | ✅ |
 | 9 | MVC architecture | `models/`, `controllers/`, then `frontend/` as the view | ✅ started |
 | 10 | Service layer | `services/task.service.js` | ✅ |
 | 11 | MongoDB CRUD operations | `services/task.service.js` | ✅ |
 | 12 | Mongoose schemas and models | `models/task.model.js` | ✅ |
 | 13 | Environment variables | `.env.example`, `server.js` | ✅ |
-| 14 | Input validation | `validators/`, `middlewares/` | 🔜 Phase 6 |
-| 15 | Centralized error handling | `middlewares/`, `utils/ApiError.js` | 🔜 Phase 6 |
+| 14 | Input validation | `validators/task.validator.js`, `middlewares/validate.middleware.js` | ✅ |
+| 15 | Centralized error handling | `middlewares/error.middleware.js`, `utils/ApiError.js` | ✅ |
 | 16 | Query parameters | `controllers/` | 🔜 Phase 7 |
 | 17 | Pagination | `services/` | 🔜 Phase 7 |
 | 18 | Filtering | `services/` | 🔜 Phase 7 |
@@ -92,7 +92,7 @@ A middleware must either send a response or call `next()`. If it does neither, t
 
 Database calls take time. They return a promise, which is a value that arrives later. `await` pauses only the current function, so Node can serve other requests in the meantime.
 
-If a promise rejects, `await` throws an error that must reach the error handler. Express 5 forwards errors from async handlers automatically. This project also plans an `asyncHandler` helper to show how that works.
+If a promise rejects, `await` throws an error that must reach the error handler. Express 5 forwards errors from async handlers automatically. This project still uses a small `asyncHandler` helper to show how that works.
 
 ### 13. Environment variables
 

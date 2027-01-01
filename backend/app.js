@@ -1,5 +1,6 @@
 const express = require('express');
 const taskRoutes = require('./routes/task.routes');
+const { notFound, errorHandler } = require('./middlewares/error.middleware');
 
 const app = express();
 
@@ -15,5 +16,9 @@ app.get('/api/health', (req, res) => {
 });
 
 app.use('/api/tasks', taskRoutes);
+
+// These must stay last: they handle whatever the routes above did not
+app.use(notFound);
+app.use(errorHandler);
 
 module.exports = app;

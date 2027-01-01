@@ -2,7 +2,7 @@
 
 A task management application with a Node.js, Express and MongoDB backend and a vanilla JavaScript frontend. It is being built in phases, with a focus on clean backend architecture.
 
-> **Status: in progress.** All six task endpoints work with MongoDB today. Request validation, JSON error responses, search, filters, pagination and the frontend are not built yet.
+> **Status: in progress.** All six task endpoints work with MongoDB today, with request validation and JSON error responses. Search, filters, pagination and the frontend are not built yet.
 
 For the ideas behind the code, see [Backend concepts in this project](docs/CONCEPTS.md).
 
@@ -13,7 +13,7 @@ For the ideas behind the code, see [Backend concepts in this project](docs/CONCE
 - [x] Phase 3: Database connection
 - [x] Phase 4: Task model
 - [x] Phase 5: Routes, controllers and services
-- [ ] Phase 6: Validation and error handling
+- [x] Phase 6: Validation and error handling
 - [ ] Phase 7: Search, filtering, sorting and pagination
 - [ ] Phase 8: Frontend
 - [ ] Phase 9: Testing
@@ -26,7 +26,7 @@ For the ideas behind the code, see [Backend concepts in this project](docs/CONCE
 | Runtime | Node.js (CommonJS modules) |
 | Web framework | Express 5 |
 | Database | MongoDB with Mongoose |
-| Validation | Zod (planned) |
+| Validation | Zod |
 | Configuration | dotenv |
 | Frontend | HTML, CSS, vanilla JavaScript (planned) |
 | Development | nodemon |
@@ -101,7 +101,26 @@ Example body for POST and PUT (only `title` is required):
 
 Body for PATCH: `{ "completed": true }`
 
-Successful responses contain `success`, `message` and `data`. A task that does not exist returns 404 with `success` and `message`.
+Successful responses contain `success`, `message` and `data`. 
+
+### Errors
+
+Every error has the same shape. `errors` appears only when validation fails.
+
+```json
+{
+  "success": false,
+  "message": "Validation failed",
+  "errors": [{ "field": "title", "message": "Title is required" }]
+}
+```
+
+| Status | When |
+|---|---|
+| 400 | Invalid body, invalid JSON or invalid task ID |
+| 404 | The task or route does not exist |
+| 413 | The request body is too large |
+| 500 | Unexpected server error. Details are logged, not returned |
 
 ## Architecture
 
@@ -126,12 +145,20 @@ backend/
 │   └── db.js       Connects to MongoDB
 ├── controllers/
 │   └── task.controller.js   Reads requests and sends responses
+├── middlewares/
+│   ├── error.middleware.js      Sends every error as JSON
+│   └── validate.middleware.js   Checks requests against Zod schemas
 ├── models/
 │   └── task.model.js   Task fields, rules and indexes
 ├── routes/
 │   └── task.routes.js   Maps URLs and methods to controllers
 ├── services/
 │   └── task.service.js   Task logic and database operations
+├── utils/
+│   ├── ApiError.js       Error with an HTTP status code
+│   └── asyncHandler.js   Passes async errors to the error handler
+├── validators/
+│   └── task.validator.js   Rules for incoming task data
 ├── server.js       Loads settings, connects to MongoDB, starts the server
 ├── .env.example    Template for backend/.env
 └── package.json    Dependencies and scripts
