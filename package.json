@@ -1,0 +1,12 @@
+{
+  "name": "task-management-api-vercel",
+  "description": "Used only by Vercel. The app's own package.json is in backend/",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "postinstall": "cd backend && npm ci --omit=dev"
+  },
+  "engines": {
+    "node": "24.x"
+  }
+}

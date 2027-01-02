@@ -2,6 +2,10 @@
 
 A task manager with a REST API built in Node.js, Express and MongoDB, and a dashboard in vanilla JavaScript. The backend uses MVC with a separate service layer.
 
+**Live demo:** https://task-management-api-ecru.vercel.app
+
+The demo has no login, so everyone shares the same tasks. Please don't enter private information.
+
 ![The dashboard, with a form for new tasks beside a filterable task list](docs/screenshot.png)
 
 **New to these ideas?** Start with the [concept notes in simple words](#concept-notes-in-simple-words).
@@ -26,6 +30,7 @@ A task manager with a REST API built in Node.js, Express and MongoDB, and a dash
 | Validation | Zod |
 | Frontend | HTML, CSS, vanilla JavaScript |
 | Testing | Jest, Supertest, Postman |
+| Hosting | Vercel, MongoDB Atlas |
 
 ## Getting started
 
@@ -144,6 +149,28 @@ Errors return `success` and `message`. Validation errors also list each field:
 | 404 | The task or route does not exist |
 | 413 | The request body is too large |
 | 500 | Unexpected server error |
+
+## Deployment
+
+The live demo runs on Vercel, with its data in MongoDB Atlas.
+
+| File | Purpose |
+|---|---|
+| `vercel.json` | Serves `frontend/` as the website and sends `/api/...` requests to the function |
+| `api/index.js` | Connects to MongoDB, reuses that connection, and passes each request to the Express app |
+| `package.json` (root) | Installs the backend packages and sets the Node.js version |
+
+To deploy your own copy:
+
+1. Create a MongoDB Atlas cluster and a database user with read and write access.
+2. In Atlas, allow access from `0.0.0.0/0`, because Vercel's addresses change. Use a strong database password.
+3. From the project root, link the project, add your connection string, and deploy:
+
+```bash
+npx vercel link
+npx vercel env add MONGODB_URI production
+npx vercel --prod
+```
 
 ## Architecture
 
@@ -299,7 +326,7 @@ If a step fails, the **error handler** sends a clear message instead.
 
 ## Current limits
 
-- There are no user accounts, so anyone who can reach the server can change any task. Add authentication before putting it online.
+- There are no user accounts, so anyone who can reach the server, including the live demo, can change any task. Add authentication before storing real data.
 - Title search scans the tasks instead of using an index, which suits small data sets.
 - Sorting by `urgency` happens in memory instead of using an index, which also suits small data sets.
 - With `sortBy=dueDate` in ascending order, tasks without a date come first.
